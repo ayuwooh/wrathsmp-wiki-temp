@@ -1,0 +1,1169 @@
+:root {
+    /* Paleta do site: mude aqui para trocar as cores de uma vez.
+       As cores originais (preto, vinho e rosa) foram mantidas; as novas
+       são tons próximos para dar profundidade e contraste sem quebrar a identidade. */
+    --bg: #0E0F0F;           /* fundo principal */
+    --wine: #73022C;         /* vinho original: preenchimentos e botões */
+    --pink: #F2055C;         /* rosa original: acento principal */
+    --pink-mid: #F20574;     /* rosa original: estados de hover */
+    --pink-light: #F2059F;   /* rosa original: títulos e links */
+
+    /* Complementos que combinam com o vinho/rosa */
+    --line: #8E1B4B;         /* vinho mais claro: bordas e divisórias visíveis */
+    --plum: #2A0C22;         /* ameixa escura: fundo de painéis laterais */
+    --surface: #1A1218;      /* preto com leve tom ameixa: tabelas e cards */
+    --gold: #F0B862;         /* dourado quente: metadados e legendas */
+    --muted: #D7C4CC;        /* cinza rosado: texto secundário */
+
+    --text: #FFFFFF;         /* texto branco para leitura sobre fundo escuro */
+    --content-width: 960px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    /* Outfit é a fonte principal; Arial entra se o Google Fonts falhar */
+    font-family: "Outfit", Arial, sans-serif;
+    line-height: 1.6;
+}
+
+/* Navegação por âncoras para abaixo do cabeçalho fixo */
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
+}
+
+::selection {
+    background: var(--pink);
+    color: #fff;
+}
+
+/* Base dos links: substitui o azul padrão do navegador pelo rosa do tema.
+   Regras mais específicas (menu, rodapé, wiki, cards) continuam valendo. */
+a {
+    color: var(--pink-light);
+    text-decoration-color: rgba(242, 5, 159, 0.55);
+    text-underline-offset: 0.2em;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+a:hover {
+    color: var(--pink-mid);
+}
+
+/* Barra de rolagem combinando com o tema */
+body {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) var(--bg);
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+    border: 2px solid var(--bg);
+    border-radius: 10px;
+    background: linear-gradient(var(--pink), var(--wine));
+}
+
+/* Foco visível para teclado em links e botões */
+:focus-visible {
+    outline: 2px solid var(--pink-light);
+    outline-offset: 3px;
+}
+
+/* Cabeçalho compacto: 3 colunas (logo | menu | IPs).
+   As colunas laterais com 1fr mantêm o menu exatamente no centro.
+   Altura alvo: ~48px, bem menor que o banner anterior. */
+#top {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.35rem 1rem;
+    background: rgba(14, 15, 15, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 2px solid var(--pink);
+    color: var(--text);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Sombra aparece quando a página é rolada (classe adicionada pelo JS) */
+.is-scrolled #top {
+    background: rgba(14, 15, 15, 0.97);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Tamanho do logo do servidor */
+#logo {
+    display: block;
+    width: 34px;
+    height: auto;
+    transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+#logo:hover {
+    transform: scale(1.08) rotate(-3deg);
+    filter: drop-shadow(0 0 10px rgba(242, 5, 92, 0.45));
+}
+
+/* Menu: fonte menor e espaçamento enxuto, mas com alvos de clique confortáveis */
+#topbar {
+    display: flex;
+    gap: 1.1rem;
+    justify-content: center;
+}
+
+#topbar a {
+    position: relative;
+    display: inline-block;
+    padding: 0.35rem 0.15rem;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+/* Sublinhado animado: cresce no hover e fica visível na página atual */
+#topbar a::after {
+    content: "";
+    position: absolute;
+    left: 0.15rem;
+    right: 0.15rem;
+    bottom: 0.15rem;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--pink), var(--gold));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+}
+
+#topbar a:hover {
+    color: var(--pink-light);
+    transform: translateY(-1px);
+}
+
+#topbar a:hover::after,
+#topbar a[aria-current="page"]::after {
+    transform: scaleX(1);
+}
+
+#topbar a[aria-current="page"] {
+    color: var(--pink-light);
+}
+
+/* IPs em pílulas compactas: rótulo e endereço na mesma linha.
+   justify-self: end empurra o bloco para a borda direita. */
+#ips {
+    position: relative;
+    justify-self: end;
+    text-align: right;
+    font-size: 0.7rem;
+    line-height: 1.3;
+}
+
+#ips dl {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 0.15rem 0.4rem;
+    margin: 0;
+}
+
+#ips dd {
+    margin: 0;
+}
+
+#ips dt {
+    color: var(--muted);
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0.8;
+}
+
+#ips code {
+    color: var(--pink-light);
+    font-size: 0.68rem;
+    transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+/* Realce temporário depois que o IP é copiado */
+.ip-copy.is-copied code {
+    color: var(--gold);
+    text-shadow: 0 0 12px rgba(240, 184, 98, 0.6);
+}
+
+/* Botão que copia o IP: pílula discreta com clique */
+.ip-copy {
+    position: relative;
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(115, 2, 44, 0.28);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.ip-copy:hover,
+.ip-copy:focus-visible {
+    border-color: var(--pink);
+    background: var(--wine);
+}
+
+.ip-copy:focus-visible {
+    outline: 2px solid var(--pink-light);
+    outline-offset: 2px;
+}
+
+/* Moldura que aparece ao passar o mouse (ou focar) no IP.
+   O texto vem do atributo data-tooltip no HTML */
+.ip-copy::after,
+.anchor-copy::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 20;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--pink);
+    border-radius: 4px;
+    background: var(--wine);
+    color: var(--text);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
+.ip-copy:hover::after,
+.ip-copy:focus-visible::after,
+.anchor-copy:hover::after,
+.anchor-copy:focus-visible::after {
+    opacity: 1;
+}
+
+/* Aviso "IP copiado!" temporário: flutua abaixo das pílulas
+   para não aumentar a altura do cabeçalho quando aparece. */
+#copy-status {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    right: 0;
+    z-index: 20;
+    padding: 0.15rem 0.45rem;
+    border: 1px solid var(--pink);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--pink-light);
+    font-size: 0.7rem;
+    white-space: nowrap;
+}
+
+#copy-status:empty {
+    display: none;
+}
+
+/* Banner: position: relative é o que faz o texto absoluto
+   ficar posicionado em relação a esta seção */
+#titlesec {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 3px solid var(--line);
+}
+
+/* Ajustes do banner:
+   - height define a altura da imagem
+   - blur controla o desfoque e brightness o escurecimento
+   - scale(1.06) esconde as bordas transparentes criadas pelo desfoque */
+#backgroundimg {
+    display: block;
+    width: 100%;
+    height: min(70vh, 680px);
+    object-fit: cover;
+    filter: blur(6px) brightness(0.45);
+    transform: scale(1.06);
+}
+
+/* Camada de vinho e rosa sobre a imagem desfocada: dá unidade às cores */
+#titlesec::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(115, 2, 44, 0.35), rgba(14, 15, 15, 0.1) 45%, rgba(14, 15, 15, 0.7)),
+        linear-gradient(135deg, rgba(242, 5, 159, 0.18), transparent 65%);
+    pointer-events: none;
+}
+
+/* Texto sobre a imagem: top/left 50% + translate centralizam os dois eixos.
+   Se mudar um desses valores, o texto sai do centro */
+#title {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(90%, 720px);
+    color: var(--text);
+    text-align: center;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+#title h1 {
+    margin: 0 0 1rem;
+}
+
+/* Logo em vez do texto do título: mantém o <h1> para acessibilidade */
+#hero-logo {
+    display: block;
+    width: min(100%, 640px);
+    height: auto;
+    margin: 0 auto;
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6));
+    animation: hero-float 6s ease-in-out infinite;
+}
+
+@keyframes hero-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+#title p {
+    margin: 0 0 1rem;
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+}
+
+/* Botão "Conheça o servidor": vinho com texto branco;
+   no hover fica rosa com texto escuro para manter contraste */
+#title a {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid var(--pink);
+    border-radius: 6px;
+    background: var(--wine);
+    color: var(--text);
+    font-weight: bold;
+    text-decoration: none;
+    text-shadow: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+#title a:hover {
+    background: var(--pink-light);
+    color: var(--bg);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(242, 5, 92, 0.35);
+}
+
+/* Seções de texto: padding controla o espaço acima e abaixo,
+   --content-width controla o comprimento das linhas */
+#content section:not(#titlesec) {
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: 3rem 1.5rem;
+    text-align: left;
+}
+
+/* Linha separadora entre seções */
+#content section:not(#titlesec) + section,
+#faq {
+    border-top: 1px solid var(--line);
+}
+
+#content section:not(#titlesec) h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0;
+    color: var(--pink-light);
+    font-weight: 700;
+}
+
+/* Barra curta de destaque antes de cada título de seção */
+#content section:not(#titlesec) h2::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 1.1em;
+    border-radius: 3px;
+    background: linear-gradient(var(--pink), var(--gold));
+}
+
+#content li {
+    margin-bottom: 0.6rem;
+}
+
+/* Linha de duas colunas: passos à esquerda, card de versões à direita */
+.section-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+    gap: 2rem;
+    align-items: start;
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: 3rem 1.5rem 0;
+}
+
+/* Dentro da linha, o passo a passo não usa o padding das seções normais */
+.section-row #como-entrar {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border-top: 0;
+}
+
+/* Card lateral: apenas as versões, sem IP */
+#versoes {
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: linear-gradient(160deg, var(--plum), var(--surface));
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+#versoes:hover {
+    transform: translateY(-4px);
+    border-color: var(--pink);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+#versoes h2 {
+    margin-top: 0;
+    color: var(--pink-light);
+    font-weight: 700;
+}
+
+#versoes dl {
+    margin: 0;
+}
+
+#versoes dt {
+    margin-top: 0.75rem;
+    color: var(--gold);
+    font-size: 0.8rem;
+}
+
+#versoes dd {
+    margin: 0.1rem 0 0;
+    color: var(--text);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+/* FAQ: cada <details> ganha uma linha separadora */
+#faq details {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+#faq summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--pink-light);
+    cursor: pointer;
+    font-weight: bold;
+    list-style: none;
+}
+
+#faq summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Sinal de + / - no lugar da seta padrão do <details> */
+#faq summary::before {
+    content: "+";
+    display: inline-block;
+    width: 1rem;
+    color: var(--gold);
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+#faq details[open] summary::before {
+    content: "−";
+}
+
+#faq p {
+    margin: 0.75rem 0 0;
+}
+
+/* Rodapé: mesma cor do cabeçalho, com linha rosa em cima */
+#bottom {
+    padding: 2rem 1.5rem;
+    background: var(--bg);
+    border-top: 3px solid var(--pink);
+    color: var(--text);
+    text-align: center;
+}
+
+#bottom p {
+    margin: 0.35rem 0;
+}
+
+#bottom a {
+    color: var(--pink-light);
+}
+
+#bottom a:hover {
+    color: var(--pink-mid);
+}
+
+/* Link de acessibilidade: fica fora da tela até receber foco pelo teclado (Tab) */
+.skip-link {
+    position: absolute;
+    left: -9999px;
+}
+
+.skip-link:focus {
+    top: 1rem;
+    left: 1rem;
+    z-index: 10;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--pink);
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* Páginas Wiki e Changelog */
+#wiki,
+#changelog {
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+    text-align: left;
+}
+
+#wiki h1,
+#changelog h1 {
+    margin: 0 0 1rem;
+    color: var(--pink-light);
+    font-size: clamp(2rem, 5vw, 3rem);
+}
+
+#wiki h2,
+#changelog h2 {
+    margin: 2.5rem 0 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    color: var(--pink-light);
+}
+
+#wiki h3,
+#changelog h3 {
+    margin: 1.75rem 0 0.75rem;
+    color: var(--pink-mid);
+}
+
+#wiki ul,
+#changelog ul {
+    padding-left: 1.25rem;
+}
+
+#wiki li,
+#changelog li {
+    margin-bottom: 0.4rem;
+}
+
+#wiki a,
+#changelog a {
+    color: var(--pink-light);
+}
+
+#wiki a:hover,
+#changelog a:hover {
+    color: var(--pink-mid);
+}
+
+/* Mapa: ocupa praticamente a tela inteira, sem margens ou largura máxima.
+   100dvh acompanha a barra de endereço em celulares; 100vh é o reserva. */
+.mapa-body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.mapa-body #top {
+    flex: none;
+}
+
+.mapa-body #content {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+}
+
+/* O rodapé é incluído via PHP, mas escondido aqui para dar o máximo de espaço ao mapa */
+.mapa-body #bottom {
+    display: none;
+}
+
+#mapa-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--bg);
+}
+
+.mapa-open {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    padding: 0.35rem 0.6rem;
+    border-radius: 4px;
+    background: rgba(14, 15, 15, 0.85);
+    color: var(--pink-light);
+    font-size: 0.8rem;
+    text-decoration: none;
+}
+
+.mapa-open:hover {
+    color: var(--pink-mid);
+    text-decoration: underline;
+}
+
+/* Título acessível sem ocupar espaço visual */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+#wiki code,
+#changelog code {
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--pink-light);
+}
+
+#wiki pre,
+#changelog pre {
+    margin: 1rem 0;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    overflow-x: auto;
+}
+
+#wiki pre code,
+#changelog pre code {
+    padding: 0;
+    background: none;
+    color: var(--text);
+    white-space: pre;
+}
+
+#wiki blockquote,
+#changelog blockquote {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--pink);
+    border-radius: 0 6px 6px 0;
+    background: var(--surface);
+    color: var(--muted);
+}
+
+#wiki table,
+#changelog table {
+    width: 100%;
+    margin: 1rem 0;
+    border-collapse: collapse;
+    background: var(--surface);
+}
+
+#wiki th,
+#wiki td,
+#changelog th,
+#changelog td {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+}
+
+#wiki thead th,
+#changelog thead th {
+    background: var(--wine);
+    color: var(--text);
+}
+
+#wiki hr,
+#changelog hr {
+    margin: 2rem 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+}
+
+/* Imagens das receitas de craft */
+.recipe {
+    margin: 1.25rem 0;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    text-align: center;
+}
+
+.recipe img {
+    display: block;
+    width: 216px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    image-rendering: pixelated;
+}
+
+.recipe figcaption {
+    margin-top: 0.5rem;
+    color: var(--gold);
+    font-size: 0.85rem;
+}
+
+/* Estrutura de artigo da Wiki (visual de enciclopédia) */
+.wiki-breadcrumb {
+    margin-bottom: 1.5rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.wiki-breadcrumb a {
+    color: var(--pink-light);
+    text-decoration: none;
+}
+
+.wiki-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.wiki-breadcrumb span[aria-hidden] {
+    margin: 0 0.35rem;
+    color: var(--line);
+}
+
+.wiki-breadcrumb [aria-current] {
+    color: var(--gold);
+}
+
+#wiki .wiki-header {
+    padding-bottom: 1.25rem;
+    border-bottom: 2px solid var(--line);
+}
+
+#wiki .wiki-header h1 {
+    margin-bottom: 0.35rem;
+}
+
+#wiki .wiki-subtitle {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+}
+
+#wiki .wiki-meta {
+    margin: 0;
+    color: var(--gold);
+    font-size: 0.85rem;
+}
+
+#wiki .wiki-lead {
+    margin: 1.5rem 0;
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+/* Glossário compacto no início do guia */
+#wiki details.wiki-glossary {
+    margin: 1.25rem 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--plum);
+}
+
+#wiki details.wiki-glossary summary {
+    color: var(--pink-light);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#wiki details.wiki-glossary p {
+    margin: 0.75rem 0 0;
+    color: var(--muted);
+}
+
+/* Resumo curto no início de cada seção */
+#wiki .section-lead {
+    margin-top: 0;
+    color: var(--muted);
+    font-style: italic;
+}
+
+#wiki .wiki-see-also {
+    margin-top: 2.5rem;
+}
+
+#wiki .wiki-end {
+    color: var(--gold);
+    text-align: center;
+}
+
+/* Botão "#" que copia o link da seção (criado pelo script.js) */
+#wiki h2[id],
+#wiki h3[id],
+#changelog h3[id] {
+    position: relative;
+    padding-right: 1.75rem;
+}
+
+.anchor-copy {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    padding: 0 0.35rem;
+    border: 0;
+    background: none;
+    color: var(--gold);
+    font-size: 1rem;
+    opacity: 0;
+    cursor: pointer;
+}
+
+#wiki h2:hover .anchor-copy,
+#wiki h3:hover .anchor-copy,
+#changelog h3:hover .anchor-copy,
+.anchor-copy:focus-visible {
+    opacity: 1;
+}
+
+/* Barra fina de progresso de leitura, no topo da página */
+.reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    width: var(--progresso, 0%);
+    height: 3px;
+    background: linear-gradient(90deg, var(--pink), var(--gold));
+}
+
+/* Índice lateral fixo da Wiki */
+.wiki-layout {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    grid-template-areas: "index article";
+    gap: 2rem;
+    align-items: start;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+}
+
+.wiki-sidebar {
+    grid-area: index;
+    position: sticky;
+    top: 4rem;
+    max-height: calc(100vh - 5rem);
+    overflow-y: auto;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--plum);
+}
+
+.side-title {
+    margin: 0 0 0.75rem;
+    color: var(--pink-light);
+    font-weight: bold;
+}
+
+/* Botão para abrir/fechar o índice só aparece no celular */
+.sidebar-toggle {
+    display: none;
+}
+
+/* Link da seção atualmente em leitura */
+.wiki-sidebar a[aria-current="location"] {
+    color: var(--gold);
+    font-weight: bold;
+}
+
+.wiki-sidebar ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.wiki-sidebar li {
+    margin-bottom: 0.35rem;
+}
+
+/* Grupos com subitens (ex.: Itens > Mochilas, Waystone...) */
+.side-group > ul {
+    margin-top: 0.35rem;
+    padding-left: 0.9rem;
+    border-left: 1px solid var(--line);
+}
+
+.side-group > ul li {
+    font-size: 0.82rem;
+}
+
+.side-list > li > a,
+.side-group > a {
+    font-weight: bold;
+}
+
+.wiki-sidebar a {
+    color: var(--text);
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.wiki-sidebar a:hover {
+    color: var(--pink-light);
+}
+
+/* Dentro da linha, o artigo não usa o max-width das páginas normais */
+.wiki-layout #wiki {
+    grid-area: article;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* Em telas médias, o índice fica um pouco mais estreito */
+@media (max-width: 1200px) {
+    .wiki-layout {
+        grid-template-columns: 220px minmax(0, 1fr);
+    }
+}
+
+/* Em telas estreitas, o índice sobe para cima do texto */
+@media (max-width: 900px) {
+    .wiki-layout {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "index"
+            "article";
+    }
+
+    .wiki-sidebar {
+        position: static;
+        max-height: none;
+    }
+
+    .sidebar-toggle {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--pink-light);
+        font: inherit;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .sidebar-toggle span {
+        transition: transform 0.15s ease;
+    }
+
+    .wiki-sidebar.is-collapsed .sidebar-toggle span {
+        transform: rotate(-90deg);
+    }
+
+    .wiki-sidebar.is-collapsed nav {
+        display: none;
+    }
+
+    .wiki-sidebar .side-title {
+        display: none;
+    }
+}
+
+/* Telas pequenas: o menu desce para uma linha própria.
+   720px é o ponto de quebra: mude aqui se quiser outro */
+@media (max-width: 720px) {
+    #top {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    #topbar {
+        order: 3;
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem 1rem;
+    }
+
+    #ips {
+        font-size: 0.65rem;
+    }
+
+    #ips code {
+        font-size: 0.65rem;
+    }
+
+    /* Em telas pequenas, o card das versões desce para baixo dos passos */
+    .section-row {
+        grid-template-columns: 1fr;
+    }
+
+    /* O cabeçalho ocupa mais linhas, então as âncoras precisam de mais espaço */
+    html {
+        scroll-padding-top: 6.5rem;
+    }
+
+    .wiki-sidebar {
+        top: 6.5rem;
+    }
+}
+
+/* Entrada suave dos blocos de conteúdo (a classe .js vem do script.js) */
+.js .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* Botão flutuante "voltar ao topo", criado pelo JS */
+.to-top {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--pink);
+    border-radius: 50%;
+    background: var(--wine);
+    color: var(--text);
+    font-size: 1.2rem;
+    text-decoration: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease, background 0.2s ease;
+}
+
+.to-top.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.to-top:hover {
+    background: var(--pink);
+}
+
+/* Respeita quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .js .reveal {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Versão para impressão: só o conteúdo do artigo, em preto e branco */
+@media print {
+    #top,
+    #bottom,
+    .wiki-sidebar,
+    .wiki-breadcrumb,
+    .reading-progress,
+    .anchor-copy,
+    .skip-link,
+    .to-top {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+        color: #000;
+    }
+
+    #wiki,
+    #changelog {
+        padding: 0;
+    }
+
+    #wiki h1,
+    #wiki h2,
+    #wiki h3,
+    #changelog h1,
+    #changelog h2,
+    #changelog h3 {
+        color: #000;
+    }
+
+    a,
+    #wiki a,
+    #changelog a {
+        color: #000 !important;
+        text-decoration: underline;
+    }
+
+    table,
+    .recipe,
+    blockquote {
+        break-inside: avoid;
+    }
+}
